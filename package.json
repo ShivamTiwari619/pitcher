@@ -3,14 +3,25 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "bin": {
+    "pitcher": "bin/pitcher.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
+    "helper": "npm run build && node bin/pitcher.mjs",
+    "start": "node bin/pitcher.mjs",
     "dev": "vite",
+    "dev:server": "PITCHER_DEV=1 node --watch server/index.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "import-doc": "python3 -I scripts/import_doc.py"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource-variable/geist-mono": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
