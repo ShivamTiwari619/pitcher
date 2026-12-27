@@ -1,0 +1,399 @@
+{
+  "source": "Prompts | 3minds",
+  "presets": [
+    {
+      "id": "ux-audit",
+      "docTab": "UX/UI Pitch | Audit",
+      "title": "UX/UI Pitch Deck: Website Audit",
+      "whatItDoes": "Creates a client-ready website audit deck in Figma, with a PDF preview, for any brand. It covers the story, the central problem, a website audit and the current user journey.",
+      "whenToUse": [
+        "When showing a prospect or an existing client where their website stands today, before proposing any changes.",
+        "Not for social media, LinkedIn or 360 pitches. Those have their own prompts in this library."
+      ],
+      "whatYouGet": [
+        "One Figma file with all slides placed vertically in slide order, with every image and screenshot used.",
+        "A PDF preview with one page per slide, so the team and the client can review the deck without opening Figma."
+      ],
+      "inputs": [
+        {
+          "key": "brandName",
+          "label": "Brand name",
+          "hint": "Brand name"
+        },
+        {
+          "key": "website",
+          "label": "Website",
+          "hint": "Website link"
+        },
+        {
+          "key": "brandFonts",
+          "label": "Brand fonts",
+          "hint": "Font names, or write: extract from the website"
+        },
+        {
+          "key": "figmaFile",
+          "label": "Figma file",
+          "hint": "Link to the Figma file, or leave blank to create a new one"
+        },
+        {
+          "key": "doNots",
+          "label": "DO NOTs for this client",
+          "hint": "Anything the deck must avoid for this brand or client"
+        }
+      ]
+    },
+    {
+      "id": "ux-redesign",
+      "docTab": "UX/UI Pitch | Website",
+      "title": "UX/UI Pitch Deck: Website Redesign",
+      "whatItDoes": "Creates a client-ready website redesign pitch deck in Figma, with a PDF preview, for any brand. It covers a website audit, user journeys, competitor learnings, recommendations and a proposed UI direction.",
+      "whenToUse": [
+        "When pitching a website redesign or revamp to a prospect or an existing client.",
+        "Not for social media, LinkedIn or 360 pitches. Those have their own prompts in this library."
+      ],
+      "whatYouGet": [
+        "One Figma file with all slides placed vertically in slide order, with every image and screenshot used.",
+        "A PDF preview with one page per slide, so the team and the client can review the deck without opening Figma."
+      ],
+      "inputs": [
+        {
+          "key": "brandName",
+          "label": "Brand name",
+          "hint": "Brand name"
+        },
+        {
+          "key": "website",
+          "label": "Website",
+          "hint": "Website link"
+        },
+        {
+          "key": "brandFonts",
+          "label": "Brand fonts",
+          "hint": "Font names, or write: extract from the website"
+        },
+        {
+          "key": "competitors",
+          "label": "Competitors",
+          "hint": "Optional. List up to five, or leave blank to let Claude identify them"
+        },
+        {
+          "key": "figmaFile",
+          "label": "Figma file",
+          "hint": "Link to the Figma file, or leave blank to create a new one"
+        },
+        {
+          "key": "doNots",
+          "label": "DO NOTs for this client",
+          "hint": "Anything the deck must avoid for this brand or client"
+        }
+      ]
+    },
+    {
+      "id": "ux-audit-recs",
+      "docTab": "UX/UI Pitch | Audit and Recommendations",
+      "title": "UX/UI Pitch Deck: Website Audit and Recommendations",
+      "whatItDoes": "Creates a client-ready website audit and recommendations deck in Figma, with a PDF preview, for any brand. It covers a website audit, user journeys, competitor learnings and recommendations.",
+      "whenToUse": [
+        "When pitching a website audit with clear recommendations to a prospect or an existing client, without a proposed UI design.",
+        "Not for social media, LinkedIn or 360 pitches. Those have their own prompts in this library."
+      ],
+      "whatYouGet": [
+        "One Figma file with all slides placed vertically in slide order, with every image and screenshot used.",
+        "A PDF preview with one page per slide, so the team and the client can review the deck without opening Figma."
+      ],
+      "inputs": [
+        {
+          "key": "brandName",
+          "label": "Brand name",
+          "hint": "Brand name"
+        },
+        {
+          "key": "website",
+          "label": "Website",
+          "hint": "Website link"
+        },
+        {
+          "key": "brandFonts",
+          "label": "Brand fonts",
+          "hint": "Font names, or write: extract from the website"
+        },
+        {
+          "key": "competitors",
+          "label": "Competitors",
+          "hint": "Optional. List up to five, or leave blank to let Claude identify them"
+        },
+        {
+          "key": "figmaFile",
+          "label": "Figma file",
+          "hint": "Link to the Figma file, or leave blank to create a new one"
+        },
+        {
+          "key": "doNots",
+          "label": "DO NOTs for this client",
+          "hint": "Anything the deck must avoid for this brand or client"
+        }
+      ]
+    },
+    {
+      "id": "pitch-360",
+      "docTab": "360 Pitch",
+      "title": "360 Pitch Deck: Brand, Digital and Marketing Plan",
+      "whatItDoes": "Creates a client-ready 360\u00b0 pitch deck in Figma, with a PDF preview, for any brand. It covers the brand story, context, competition, audience, the big idea, brand architecture, visual identity, final creatives, content, search, launch campaign, film, the 90-day and year one plans, and budgets.",
+      "whenToUse": [
+        "When pitching a full brand, digital and marketing mandate to a prospect or an existing client, such as a launch, relaunch or rebrand.",
+        "Not for website-only, social media-only or LinkedIn-only pitches. Those have their own prompts in this library."
+      ],
+      "whatYouGet": [
+        "One Figma file with all slides placed vertically in slide order, with every image, screenshot and creative used.",
+        "A PDF preview with one page per slide, so the team and the client can review the deck without opening Figma."
+      ],
+      "inputs": [
+        {
+          "key": "brandName",
+          "label": "Brand name",
+          "hint": "Brand name"
+        },
+        {
+          "key": "website",
+          "label": "Website",
+          "hint": "Website link"
+        },
+        {
+          "key": "pitchType",
+          "label": "Pitch type",
+          "hint": "Launch, relaunch, rebrand or growth mandate"
+        },
+        {
+          "key": "audienceSegments",
+          "label": "Audience segments",
+          "hint": "Optional. For example: channel partners, enterprise, government, consumers. Leave blank to let Claude identify them"
+        },
+        {
+          "key": "competitors",
+          "label": "Competitors",
+          "hint": "Optional. List up to five, or leave blank to let Claude identify them"
+        },
+        {
+          "key": "brandGuidelines",
+          "label": "Brand guidelines and positioning document",
+          "hint": "Attach, or write: none"
+        },
+        {
+          "key": "brandArchitecture",
+          "label": "Brand architecture or identity document",
+          "hint": "Optional. Attach the deck or file if one exists"
+        },
+        {
+          "key": "brandFonts",
+          "label": "Brand fonts",
+          "hint": "Font names, or write: take from the brand guidelines or the website"
+        },
+        {
+          "key": "finalCreatives",
+          "label": "Final creatives",
+          "hint": "Optional. Link to the Figma section or folder with the final creatives"
+        },
+        {
+          "key": "scopeSheet",
+          "label": "Scope and commercials sheet",
+          "hint": "Optional. Attach the sheet with line items and costs"
+        },
+        {
+          "key": "figmaFile",
+          "label": "Figma file",
+          "hint": "Link to the Figma file, or leave blank to create a new one"
+        },
+        {
+          "key": "doNots",
+          "label": "DO NOTs for this client",
+          "hint": "Anything the deck must avoid for this brand or client"
+        }
+      ]
+    },
+    {
+      "id": "social-audit",
+      "docTab": "Social Media Pitch | Audit",
+      "title": "Social Media Pitch Deck: Audit",
+      "whatItDoes": "Creates a client-ready social media audit deck in Figma, with a PDF preview, for any brand. It covers the brand's positioning and consistency, a competitor audit and an audit of the current posts on each page. It is an audit only and contains no recommendations.",
+      "whenToUse": [
+        "When showing a prospect or an existing client where their social media stands today, before proposing any changes.",
+        "Not for social media recommendations, creative direction, website, LinkedIn-only or 360 pitches. Those have their own prompts in this library."
+      ],
+      "whatYouGet": [
+        "One Figma file with all slides placed vertically in slide order, with every image and screenshot used.",
+        "A PDF preview with one page per slide, so the team and the client can review the deck without opening Figma."
+      ],
+      "inputs": [
+        {
+          "key": "brandName",
+          "label": "Brand name",
+          "hint": "Brand name"
+        },
+        {
+          "key": "website",
+          "label": "Website",
+          "hint": "Website link"
+        },
+        {
+          "key": "socialHandles",
+          "label": "Social handles",
+          "hint": "The channels to audit with their links, for example Instagram, Facebook, YouTube and X"
+        },
+        {
+          "key": "goalAudience",
+          "label": "Goal and audience",
+          "hint": "What the brand wants from social media and who it wants to reach, or leave blank to let Claude work it out from the website"
+        },
+        {
+          "key": "timeframeData",
+          "label": "Timeframe and data",
+          "hint": "Optional. Metrics such as followers, reach and engagement for the last 90 days, or attach an analytics export. Leave blank to audit from public data only"
+        },
+        {
+          "key": "competitors",
+          "label": "Competitors",
+          "hint": "Optional. List up to five, or leave blank to let Claude identify them"
+        },
+        {
+          "key": "brandFonts",
+          "label": "Brand fonts",
+          "hint": "Font names, or write: extract from the website"
+        },
+        {
+          "key": "figmaFile",
+          "label": "Figma file",
+          "hint": "Link to the Figma file, or leave blank to create a new one"
+        },
+        {
+          "key": "doNots",
+          "label": "DO NOTs for this client",
+          "hint": "Anything the deck must avoid for this brand or client"
+        }
+      ]
+    },
+    {
+      "id": "seo-semrush",
+      "docTab": "SEO Pitch | Audit (Semrush)",
+      "title": "SEO Audit Deck: With Semrush",
+      "whatItDoes": "Creates a client-ready SEO audit deck in Figma, with a PDF preview, for any brand. It uses the connected Semrush data to show where the brand stands on organic search, how it compares with competitors, where it is losing visibility, and the technical, content and AI-search issues holding it back. It covers SEO, AEO and GEO.",
+      "whenToUse": [
+        "When pitching an SEO, AEO or GEO mandate and a Semrush connection or export is available for the brand and its competitors.",
+        "Use the companion prompt without Semrush when no paid tool data is available.",
+        "Not for a full 360 pitch, a website-only or social-only pitch. Those have their own prompts in this library."
+      ],
+      "whatYouGet": [
+        "One Figma file with all slides placed vertically in slide order, with every screenshot, chart and image used.",
+        "A PDF preview with one page per slide, so the team and the client can review the deck without opening Figma."
+      ],
+      "inputs": [
+        {
+          "key": "brandName",
+          "label": "Brand name",
+          "hint": "Brand name"
+        },
+        {
+          "key": "website",
+          "label": "Website",
+          "hint": "Website link"
+        },
+        {
+          "key": "semrushData",
+          "label": "Semrush data",
+          "hint": "Confirm the connected Semrush project or attach the exports for the brand and competitors. Note the market database used and the date the data was pulled"
+        },
+        {
+          "key": "marketLocations",
+          "label": "Market and locations",
+          "hint": "The country and cities or regions the brand sells in, for example Mumbai and Mira Road"
+        },
+        {
+          "key": "priorityCategories",
+          "label": "Priority categories or pages",
+          "hint": "Optional. The categories, services or pages that matter most, or leave blank to let Claude pick them"
+        },
+        {
+          "key": "competitors",
+          "label": "Competitors",
+          "hint": "Optional. List up to five direct search competitors, or leave blank to let Claude identify them"
+        },
+        {
+          "key": "brandFonts",
+          "label": "Brand fonts",
+          "hint": "Font names, or write: extract from the website"
+        },
+        {
+          "key": "figmaFile",
+          "label": "Figma file",
+          "hint": "Link to the Figma file, or leave blank to create a new one"
+        },
+        {
+          "key": "doNots",
+          "label": "DO NOTs for this client",
+          "hint": "Anything the deck must avoid for this brand or client"
+        }
+      ]
+    },
+    {
+      "id": "seo-public",
+      "docTab": "SEO Pitch | Audit (No Semrush)",
+      "title": "SEO Audit Deck: Without Semrush",
+      "whatItDoes": "Creates a client-ready SEO audit deck in Figma, with a PDF preview, for any brand, without any paid SEO tool. It works from the live website, Google Search, public pages and free checkers to show the brand's search footprint, how it compares with competitors, and the technical, content and AI-search issues holding it back. It covers SEO, AEO and GEO.",
+      "whenToUse": [
+        "When pitching an SEO, AEO or GEO mandate and no paid tool such as Semrush is available, so the audit runs on public data and free checkers.",
+        "Use the companion prompt with Semrush when connected tool data is available, for traffic, keyword and backlink numbers.",
+        "Not for a full 360 pitch, a website-only or social-only pitch. Those have their own prompts in this library."
+      ],
+      "whatYouGet": [
+        "One Figma file with all slides placed vertically in slide order, with every screenshot, chart and image used.",
+        "A PDF preview with one page per slide, so the team and the client can review the deck without opening Figma."
+      ],
+      "inputs": [
+        {
+          "key": "brandName",
+          "label": "Brand name",
+          "hint": "Brand name"
+        },
+        {
+          "key": "website",
+          "label": "Website",
+          "hint": "Website link"
+        },
+        {
+          "key": "analyticsAccess",
+          "label": "Analytics and tools access",
+          "hint": "Optional. Attach a Google Search Console or Google Analytics export if available. Otherwise the audit uses only public pages and free checkers"
+        },
+        {
+          "key": "marketLocations",
+          "label": "Market and locations",
+          "hint": "The country and cities or regions the brand sells in, for example Mumbai and Mira Road"
+        },
+        {
+          "key": "priorityCategories",
+          "label": "Priority categories or pages",
+          "hint": "Optional. The categories, services or pages that matter most, or leave blank to let Claude pick them"
+        },
+        {
+          "key": "competitors",
+          "label": "Competitors",
+          "hint": "Optional. List up to five direct search competitors, or leave blank to let Claude identify them"
+        },
+        {
+          "key": "brandFonts",
+          "label": "Brand fonts",
+          "hint": "Font names, or write: extract from the website"
+        },
+        {
+          "key": "figmaFile",
+          "label": "Figma file",
+          "hint": "Link to the Figma file, or leave blank to create a new one"
+        },
+        {
+          "key": "doNots",
+          "label": "DO NOTs for this client",
+          "hint": "Anything the deck must avoid for this brand or client"
+        }
+      ]
+    }
+  ]
+}
