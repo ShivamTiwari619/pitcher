@@ -26,12 +26,26 @@ The Setup screen checks all four and tells you how to fix anything missing.
 
 ## Start it
 
+**Public site:** https://shivamtiwari619.github.io/pitcher/
+
+Anyone can open it to fill a brief and copy the prompt. To run briefs from it, start the helper on your own computer:
+
+```bash
+npx github:ShivamTiwari619/pitcher
+```
+
+The site finds the helper on its own (Chrome may ask whether the site can connect to apps on your device: choose Allow). Keep the Terminal window open while you use it; press Ctrl+C to stop.
+
+**From a clone of this repo,** the helper serves the app itself at http://localhost:4545:
+
 ```bash
 npm install
 npm run helper
 ```
 
-This builds the app and opens http://localhost:4545. Keep the Terminal window open while you use it; press Ctrl+C to stop. After the first build, `npm start` starts it again without rebuilding.
+After the first build, `npm start` starts it again without rebuilding.
+
+**Publishing the site:** `npm run deploy:pages` builds the app and adds it to the `gh-pages` branch as a new commit. GitHub Pages serves that branch.
 
 ## How it works
 
@@ -52,9 +66,11 @@ Only Claude in Chrome, Figma, web search and fetch, reading the files you attach
 
 `~/.pitcher/`: settings (your Figma team), uploads, and one folder per run with the full prompt, Claude's raw output and the activity list. Your brief draft stays in the browser.
 
-### Why a local helper, and not a website?
+### Why a helper as well as a website?
 
-The Claude Chrome extension only accepts messages from `claude.ai` pages, so no other website can hand it a prompt. And Anthropic's terms don't allow one person's Claude plan to run requests for other people. A helper that each person runs on their own computer, with their own sign-in, works within both.
+The Claude Chrome extension only accepts messages from `claude.ai` pages, so no other website can hand it a prompt. And Anthropic's terms don't allow one person's Claude plan to run requests for other people. So the public site does no work itself: it talks to the helper on the visitor's own computer, which runs Claude Code with that person's own sign-in.
+
+The helper only answers its own page and the public site's origin (`https://shivamtiwari619.github.io`). Browsers send only the origin with these requests, so any GitHub Pages site under that account counts as the public site. Set `PITCHER_URL` and `PITCHER_ALLOWED_ORIGINS` to move it elsewhere.
 
 ## Develop
 
@@ -81,13 +97,15 @@ The importer stops with a message if a tab has a prompt it has no id for, or an 
 ## Project layout
 
 ```
-bin/pitcher.mjs                  starts the helper and opens the browser
+bin/pitcher.mjs                  starts the helper and opens the app
+server/config.mjs                the public site's URL and the origins allowed to call the helper
 server/index.mjs                 local HTTP server on 127.0.0.1: the app and /api
 server/setup.mjs                 the four setup checks and the Figma team lookup
 server/runs.mjs                  starts, streams and stops claude -p --chrome runs
 server/events.mjs                Claude's stream-json -> plain-English activity
 server/store.mjs                 ~/.pitcher settings and run folders
 scripts/import_doc.py            Google Doc JSON -> templates + preset details
+scripts/deploy-pages.sh          builds and publishes the app to gh-pages
 src/presets/                     templates, preset details, input specs
 src/lib/prompt.ts                fills a template from a brief
 src/lib/api.ts                   calls to the helper's /api
