@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import type { Brief } from './prompt'
 
 const PREFIX = 'pitcher:'
 
@@ -23,22 +22,4 @@ export function useStoredState<T>(key: string, fallback: T) {
     }
   }, [key, value])
   return [value, setValue] as const
-}
-
-export interface HistoryEntry {
-  id: string
-  presetId: string
-  brandName: string
-  at: number
-  brief: Brief
-}
-
-export const HISTORY_LIMIT = 20
-
-export function addToHistory(history: HistoryEntry[], entry: Omit<HistoryEntry, 'id' | 'at'>): HistoryEntry[] {
-  // Copying the same brief again moves it to the top instead of adding a duplicate.
-  const same = (h: HistoryEntry) =>
-    h.presetId === entry.presetId && JSON.stringify(h.brief) === JSON.stringify(entry.brief)
-  const next: HistoryEntry = { ...entry, id: crypto.randomUUID(), at: Date.now() }
-  return [next, ...history.filter((h) => !same(h))].slice(0, HISTORY_LIMIT)
 }

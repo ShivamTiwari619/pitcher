@@ -146,7 +146,7 @@ export const FIELD_SPECS: Record<string, FieldSpec> = {
     type: 'url',
     group: 'materials',
     fallback: 'Not given. Create a new Figma file.',
-    placeholder: 'https://www.figma.com/design/… (blank creates a new file)',
+    placeholder: 'https://www.figma.com/design/…',
   },
   doNots: {
     type: 'list',

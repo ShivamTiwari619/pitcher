@@ -1,12 +1,22 @@
 import type { Preset, PresetField } from '../presets'
 
+export interface BriefFile {
+  name: string
+  path: string
+  size: number
+}
+
 export interface Brief {
   values: Record<string, string>
   /** Fields whose file the user will attach in Claude. */
   attached: Record<string, boolean>
+  /** Files uploaded to the helper, by field key; "_general" holds the preset's standard files. */
+  files?: Record<string, BriefFile[]>
 }
 
-export const EMPTY_BRIEF: Brief = { values: {}, attached: {} }
+export const GENERAL_FILES = '_general'
+
+export const EMPTY_BRIEF: Brief = { values: {}, attached: {}, files: {} }
 
 export type Segment =
   | { kind: 'text'; text: string }
@@ -64,12 +74,6 @@ export function missingRequired(preset: Preset, brief: Brief): PresetField[] {
   return preset.fields.filter(
     (f) => f.required && !(brief.values[f.key] ?? '').trim() && !(f.attachable && brief.attached[f.key]),
   )
-}
-
-/** Everything to attach in Claude before sending: the preset's standard files plus any switched on. */
-export function attachmentList(preset: Preset, brief: Brief): string[] {
-  const extra = preset.fields.filter((f) => f.attachable && brief.attached[f.key]).map((f) => f.label)
-  return [...preset.attachments, ...extra]
 }
 
 export function filledCount(preset: Preset, brief: Brief): { filled: number; total: number } {
