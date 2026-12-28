@@ -1,11 +1,12 @@
 // The Pitcher helper's local server: serves the app and the /api the app
 // uses to check setup and run Claude Code. It only listens on 127.0.0.1.
 import { randomUUID } from 'node:crypto'
-import { createReadStream } from 'node:fs'
+import { createReadStream, readFileSync } from 'node:fs'
 import { mkdir, stat, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { HOSTED_ORIGINS, HOSTED_URL } from './config.mjs'
 import { activeRun, getRun, listRuns, recoverRuns, startRun, stopRun, subscribe } from './runs.mjs'
 import { checkSetup, lookupFigmaTeams } from './setup.mjs'
 import { UPLOADS_DIR, ensureDirs, getSettings, updateSettings } from './store.mjs'
@@ -16,8 +17,10 @@ export const PORT = Number(process.env.PITCHER_PORT || 4545)
 const HOST = '127.0.0.1'
 const DEV = process.env.PITCHER_DEV === '1'
 
+const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version
+
 const ALLOWED_HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`])
-const ALLOWED_ORIGINS = new Set([`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`])
+const ALLOWED_ORIGINS = new Set([`http://127.0.0.1:${PORT}`, `http://localhost:${PORT}`, ...HOSTED_ORIGINS])
 if (DEV) {
   for (const h of ['localhost:5179', '127.0.0.1:5179']) {
     ALLOWED_HOSTS.add(h)
@@ -65,16 +68,48 @@ async function readJsonBody(req) {
 }
 
 /**
- * Only this app may call the API. The Host check stops DNS rebinding; the
- * custom header can't be sent by another site without a CORS preflight, which
- * this server never approves, so other pages can't start runs.
+ * Only this app, served here or from the hosted site, may call the API.
+ * - The Host check stops DNS rebinding.
+ * - A request from another site must carry an allowed Origin. Browsers mark
+ *   cross-site requests with Sec-Fetch-Site, so an <img> or form from some
+ *   other page, which sends no Origin, is turned away too.
+ * - Changes need the X-Pitcher header, which another site can only send after
+ *   a CORS preflight, and preflights are only approved for allowed origins.
  */
 function allowed(req) {
   if (!ALLOWED_HOSTS.has(req.headers.host ?? '')) return false
-  if (req.method === 'GET') return true
   const origin = req.headers.origin
   if (origin && !ALLOWED_ORIGINS.has(origin)) return false
+  const site = req.headers['sec-fetch-site']
+  if (site && site !== 'same-origin' && site !== 'none' && !origin) return false
+  if (req.method === 'GET') return true
   return req.headers['x-pitcher'] === '1'
+}
+
+/** Lets the hosted site read responses from the helper on this computer. */
+function setCors(req, res) {
+  const origin = req.headers.origin
+  if (!origin || !ALLOWED_ORIGINS.has(origin)) return
+  res.setHeader('Access-Control-Allow-Origin', origin)
+  res.setHeader('Vary', 'Origin')
+}
+
+function preflight(req, res) {
+  const origin = req.headers.origin
+  if (!ALLOWED_HOSTS.has(req.headers.host ?? '') || !origin || !ALLOWED_ORIGINS.has(origin)) {
+    res.writeHead(403)
+    return res.end()
+  }
+  res.writeHead(204, {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Pitcher',
+    'Access-Control-Max-Age': '600',
+    // Chrome asks before a public site talks to this computer; this answers its preflight.
+    'Access-Control-Allow-Private-Network': 'true',
+    Vary: 'Origin',
+  })
+  res.end()
 }
 
 function safeName(name) {
@@ -116,6 +151,9 @@ async function api(req, res, url) {
   const path = url.pathname
   const m = path.match(/^\/api\/runs\/([\w-]+)(\/stream|\/stop)?$/)
 
+  if (path === '/api/health' && req.method === 'GET') {
+    return send(res, 200, { ok: true, version: VERSION })
+  }
   if (path === '/api/setup' && req.method === 'GET') {
     return send(res, 200, await checkSetup({ fresh: url.searchParams.get('fresh') === '1' }))
   }
@@ -195,8 +233,9 @@ async function serveStatic(req, res, url) {
     file = join(DIST, 'index.html')
     info = await stat(file).catch(() => null)
     if (!info) {
-      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' })
-      return res.end('The app is not built yet. Run "npm run build" in the Pitcher folder, then start the helper again.')
+      // No built app here (for example when started with npx): use the hosted one.
+      res.writeHead(302, { Location: HOSTED_URL })
+      return res.end()
     }
   }
   const immutable = file.includes(`${sep}assets${sep}`)
@@ -214,7 +253,9 @@ export async function startServer() {
     const url = new URL(req.url ?? '/', `http://${HOST}:${PORT}`)
     try {
       if (url.pathname.startsWith('/api/')) {
-        if (!allowed(req)) return send(res, 403, { error: 'Only the Pitcher app on this computer can use this.' })
+        if (req.method === 'OPTIONS') return preflight(req, res)
+        if (!allowed(req)) return send(res, 403, { error: 'Only the Pitcher app can use this.' })
+        setCors(req, res)
         return await api(req, res, url)
       }
       if (!ALLOWED_HOSTS.has(req.headers.host ?? '')) {

@@ -20,6 +20,7 @@ interface Props {
   brief: BriefData
   setBrief: Dispatch<SetStateAction<BriefData>>
   setup: SetupStatus | null
+  helperOnline: boolean
   runActive: boolean
   onStarted: (runId: string) => void
 }
@@ -60,11 +61,17 @@ function FileChips({ files, onRemove }: { files: BriefFile[]; onRemove: (path: s
   )
 }
 
-function FilePicker({ label, busy, onFiles, multiple = true }: { label: string; busy: boolean; onFiles: (f: FileList) => void; multiple?: boolean }) {
+function FilePicker({ label, busy, disabled = false, onFiles, multiple = true }: { label: string; busy: boolean; disabled?: boolean; onFiles: (f: FileList) => void; multiple?: boolean }) {
   const ref = useRef<HTMLInputElement>(null)
   return (
     <>
-      <button type="button" className="btn btn--ghost btn--small" onClick={() => ref.current?.click()} disabled={busy}>
+      <button
+        type="button"
+        className="btn btn--ghost btn--small"
+        onClick={() => ref.current?.click()}
+        disabled={busy || disabled}
+        title={disabled ? 'Files go to the helper: start it first' : undefined}
+      >
         {busy ? 'Uploading…' : label}
       </button>
       <input
@@ -86,11 +93,12 @@ interface FieldProps {
   brief: BriefData
   setBrief: Dispatch<SetStateAction<BriefData>>
   uploading: boolean
+  canUpload: boolean
   onFiles: (key: string, files: FileList) => void
   onRemoveFile: (key: string, path: string) => void
 }
 
-function FieldInput({ field, brief, setBrief, uploading, onFiles, onRemoveFile }: FieldProps) {
+function FieldInput({ field, brief, setBrief, uploading, canUpload, onFiles, onRemoveFile }: FieldProps) {
   const id = `f-${field.key}`
   const value = brief.values[field.key] ?? ''
   const set = (v: string) => setBrief((b) => ({ ...b, values: { ...b.values, [field.key]: v } }))
@@ -155,7 +163,7 @@ function FieldInput({ field, brief, setBrief, uploading, onFiles, onRemoveFile }
           )}
         </label>
         {field.attachable && (
-          <FilePicker label="Add file" busy={uploading} onFiles={(f) => onFiles(field.key, f)} />
+          <FilePicker label="Add file" busy={uploading} disabled={!canUpload} onFiles={(f) => onFiles(field.key, f)} />
         )}
       </div>
       {control}
@@ -166,7 +174,7 @@ function FieldInput({ field, brief, setBrief, uploading, onFiles, onRemoveFile }
   )
 }
 
-export function Brief({ preset, onSelectPreset, brief, setBrief, setup, runActive, onStarted }: Props) {
+export function Brief({ preset, onSelectPreset, brief, setBrief, setup, helperOnline, runActive, onStarted }: Props) {
   const prompt = useMemo(() => buildPrompt(preset, brief), [preset, brief])
   const segments = useMemo(() => buildSegments(preset, brief), [preset, brief])
   const missing = missingRequired(preset, brief)
@@ -180,7 +188,8 @@ export function Brief({ preset, onSelectPreset, brief, setBrief, setup, runActiv
   const team = setup?.figmaTeam ?? null
 
   let blocker: string | null = null
-  if (missing.length) blocker = `Fill in ${missing.map((f) => f.label.toLowerCase()).join(', ')} first.`
+  if (!helperOnline) blocker = 'Start the helper to run briefs from here. You can still copy the prompt.'
+  else if (missing.length) blocker = `Fill in ${missing.map((f) => f.label.toLowerCase()).join(', ')} first.`
   else if (!setup) blocker = 'Checking setup…'
   else if (!setup.ready) blocker = 'Finish setup first.'
   else if (!team && !hasFigmaLink) blocker = 'Pick a Figma team in Setup, or paste a Figma file link.'
@@ -323,6 +332,7 @@ export function Brief({ preset, onSelectPreset, brief, setBrief, setup, runActiv
               brief={brief}
               setBrief={setBrief}
               uploading={uploadingKey === f.key}
+              canUpload={helperOnline}
               onFiles={addFiles}
               onRemoveFile={removeFile}
             />
@@ -331,7 +341,12 @@ export function Brief({ preset, onSelectPreset, brief, setBrief, setup, runActiv
             <div className="field is-wide files-field">
               <div className="field-head">
                 <span className="field-label">Files for Claude</span>
-                <FilePicker label="Add files" busy={uploadingKey === GENERAL_FILES} onFiles={(f) => addFiles(GENERAL_FILES, f)} />
+                <FilePicker
+                  label="Add files"
+                  busy={uploadingKey === GENERAL_FILES}
+                  disabled={!helperOnline}
+                  onFiles={(f) => addFiles(GENERAL_FILES, f)}
+                />
               </div>
               <p className="hint">This brief mentions: {preset.attachments.join(', ').toLowerCase()}.</p>
               <FileChips files={generalFiles} onRemove={(p) => removeFile(GENERAL_FILES, p)} />
@@ -381,7 +396,7 @@ export function Brief({ preset, onSelectPreset, brief, setBrief, setup, runActiv
         {(blocker || error) && (
           <p className={error ? 'warn small' : 'faint small'} role="status">
             {error ?? blocker}
-            {!error && setup && !setup.ready && (
+            {!error && (!helperOnline || (setup && !setup.ready)) && (
               <>
                 {' '}
                 <a href="#/setup">Open Setup</a>

@@ -6,7 +6,7 @@ import { useStoredState } from './lib/storage'
 import { PRESETS, getPreset } from './presets'
 import { Brief } from './screens/Brief'
 import { RunView, RunsIndex } from './screens/RunView'
-import { Setup } from './screens/Setup'
+import { HelperNeeded, Setup } from './screens/Setup'
 
 type Route = { name: 'setup' } | { name: 'brief' } | { name: 'runs' } | { name: 'run'; id: string } | { name: 'none' }
 
@@ -43,6 +43,8 @@ export default function App() {
   const [checking, setChecking] = useState(false)
   const [setupError, setSetupError] = useState<string | null>(null)
   const [active, setActive] = useState<RunMeta | null>(null)
+  // Whether the helper is running on this computer. From the hosted site it may not be.
+  const [helper, setHelper] = useState<'checking' | 'online' | 'offline'>('checking')
 
   const preset = getPreset(presetId)
 
@@ -66,19 +68,42 @@ export default function App() {
     }
   }, [])
 
-  // First load: the checks the server already cached, and any run that is going.
+  // Find the helper, then load the checks it has cached and any run that is going.
+  // While it isn't running, look again every few seconds, so starting it is enough.
   useEffect(() => {
-    api.setup(false).then(setSetup, (e: Error) => setSetupError(e.message))
-    api.runs().then(
-      (r) => setActive(r.active),
-      () => undefined,
-    )
+    let stopped = false
+    let timer: number | undefined
+    const look = () => {
+      api.health().then(
+        () => {
+          if (stopped) return
+          setHelper('online')
+          api.setup(false).then(setSetup, (e: Error) => setSetupError(e.message))
+          api.runs().then(
+            (r) => setActive(r.active),
+            () => undefined,
+          )
+        },
+        () => {
+          if (stopped) return
+          setHelper('offline')
+          timer = window.setTimeout(look, 4000)
+        },
+      )
+    }
+    look()
+    return () => {
+      stopped = true
+      window.clearTimeout(timer)
+    }
   }, [])
 
   // With no route, land on the brief when this computer is ready, else on Setup.
   useEffect(() => {
-    if (route.name === 'none' && setup) window.location.replace(setup.ready && setup.figmaTeam ? '#/brief' : '#/setup')
-  }, [route.name, setup])
+    if (route.name !== 'none') return
+    if (helper === 'offline') window.location.replace('#/setup')
+    else if (setup) window.location.replace(setup.ready && setup.figmaTeam ? '#/brief' : '#/setup')
+  }, [route.name, setup, helper])
 
   const onStarted = (runId: string) => {
     void refreshActive()
@@ -129,13 +154,19 @@ export default function App() {
               Running · {active.kind === 'test' ? 'test' : active.brandName || active.presetTitle}
             </a>
           )}
-          {chip('Claude', setup ? setup.claude.ok && setup.account.ok : undefined)}
-          {chip('Chrome', setup?.chrome.ok)}
-          {chip('Figma', setup?.figma.ok)}
+          {helper === 'offline' ? (
+            chip('Helper not running', false)
+          ) : (
+            <>
+              {chip('Claude', setup ? setup.claude.ok && setup.account.ok : undefined)}
+              {chip('Chrome', setup?.chrome.ok)}
+              {chip('Figma', setup?.figma.ok)}
+            </>
+          )}
         </div>
       </header>
 
-      {setupError && (
+      {setupError && helper === 'online' && (
         <div className="banner" role="alert">
           {setupError}
         </div>
@@ -143,6 +174,7 @@ export default function App() {
 
       {(route.name === 'setup' || route.name === 'none') && (
         <Setup
+          helper={helper}
           setup={setup}
           checking={checking}
           onRecheck={() => void refreshSetup(true)}
@@ -158,12 +190,14 @@ export default function App() {
           brief={brief}
           setBrief={setBrief}
           setup={setup}
+          helperOnline={helper === 'online'}
           runActive={!!active}
           onStarted={onStarted}
         />
       )}
-      {route.name === 'runs' && <RunsIndex />}
-      {route.name === 'run' && (
+      {(route.name === 'runs' || route.name === 'run') && helper === 'offline' && <HelperNeeded />}
+      {route.name === 'runs' && helper !== 'offline' && <RunsIndex />}
+      {route.name === 'run' && helper !== 'offline' && (
         <RunView key={route.id} id={route.id} onRunEnded={() => void refreshActive()} onRunAgain={runAgain} />
       )}
     </div>

@@ -5,6 +5,8 @@ import { defineConfig } from 'vite'
 // (npm run dev:server, started with PITCHER_DEV=1) through this proxy.
 export default defineConfig({
   plugins: [react()],
+  // Relative asset paths, so the same build works from the helper and from a sub-path like /pitcher/.
+  base: './',
   server: {
     port: 5179,
     strictPort: true,

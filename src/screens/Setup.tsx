@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { DotPanel } from '../components/DotPanel'
 import { GLYPHS } from '../lib/dots'
 import { CopyButton } from '../components/CopyButton'
-import { api, type Check, type SetupStatus } from '../lib/api'
+import { INSTALL_COMMAND, api, type Check, type SetupStatus } from '../lib/api'
 
 interface Props {
+  helper: 'checking' | 'online' | 'offline'
   setup: SetupStatus | null
   checking: boolean
   onRecheck: () => void
@@ -88,13 +89,95 @@ function NextStep({ name, check, onRecheck, checking }: { name: string; check: C
   )
 }
 
-export function Setup({ setup, checking, onRecheck, onSetupChange, onTestStarted, runActive }: Props) {
+/** Shown on Runs when the helper isn't running: runs live on each person's computer. */
+export function HelperNeeded() {
+  return (
+    <main className="main" id="main">
+      <div className="card empty-card">
+        <h1 className="card-title">Start the helper to see your runs</h1>
+        <p className="muted">
+          Runs happen on your own computer, so they’re kept there too. Start the Pitcher helper and they show up here.
+        </p>
+        <a className="btn btn--lime" href="#/setup">
+          How to start it
+        </a>
+      </div>
+    </main>
+  )
+}
+
+/** Setup when this page can't find the helper on this computer. */
+function StartHelper({ checking }: { checking: boolean }) {
+  return (
+    <main className="main" id="main">
+      <div className="page-head">
+        <div className="stack-12 head-copy">
+          <span className="eyebrow">Setup</span>
+          <h1 className="display">Start Pitcher on this computer.</h1>
+          <p className="lede">
+            Briefs run with your own Claude, Chrome and Figma. A small helper does the work on your computer, and this
+            page talks to it. Nothing goes through anyone else’s account.
+          </p>
+        </div>
+      </div>
+
+      <section className="row" aria-label="Start the helper">
+        <div className="card next-card">
+          <div className="stack-6">
+            <span className="eyebrow is-lime">Step 1 · Start the helper</span>
+            <h2 className="card-title">Open Terminal and run this command.</h2>
+          </div>
+          <div className="cmd">
+            <span className="cmd-prompt" aria-hidden="true">
+              $
+            </span>
+            <code>{INSTALL_COMMAND}</code>
+            <CopyButton text={INSTALL_COMMAND} label="Copy command" />
+          </div>
+          <p className="muted small">
+            You need Node.js 20 or later and Claude Code signed in with your own Claude account. Keep the Terminal
+            window open while you use Pitcher.
+          </p>
+          <div className="stack-6">
+            <span className="eyebrow is-lime">Step 2 · Allow the connection</span>
+            <p className="small muted">
+              Chrome may ask whether this site can connect to apps on your device. Choose Allow: that’s how this page
+              reaches the helper.
+            </p>
+          </div>
+        </div>
+
+        <article className="tile tile--graphite" aria-live="polite">
+          <DotPanel d={GLYPHS.waiting} lit="#d7f04a" grid="light" className="is-pulsing" />
+          <div className="tile-text">
+            <span className="tile-label">{checking ? 'Looking for the helper…' : 'Looking every few seconds'}</span>
+            <span className="tile-value">Waiting</span>
+          </div>
+        </article>
+
+        <a className="tile tile--navy next-tile" href="#/brief">
+          <span className="tile-label">No helper?</span>
+          <span className="next-tile-row">
+            <span className="tile-value">Copy prompts</span>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+          <span className="tile-label">Fill a brief and paste the prompt into Claude in Chrome yourself.</span>
+        </a>
+      </section>
+    </main>
+  )
+}
+
+export function Setup({ helper, setup, checking, onRecheck, onSetupChange, onTestStarted, runActive }: Props) {
   const [findingTeams, setFindingTeams] = useState(false)
   const [teamError, setTeamError] = useState<string | null>(null)
   const [testError, setTestError] = useState<string | null>(null)
   const [startingTest, setStartingTest] = useState(false)
 
   const readyCount = setup ? CHECKS.filter((c) => setup[c.key].ok).length : 0
+  if (helper === 'offline') return <StartHelper checking={checking} />
   const firstTodo = setup ? CHECKS.find((c) => !setup[c.key].ok) : undefined
 
   const findTeams = async () => {

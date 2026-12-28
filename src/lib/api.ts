@@ -1,5 +1,15 @@
 // Talking to the helper's local server (server/index.mjs).
 
+/**
+ * Served by the helper itself (or Vite in development), the API is on the same
+ * origin. Opened from the hosted site, the app talks to the helper running on
+ * the visitor's own computer.
+ */
+const SAME_ORIGIN = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+export const HELPER_URL = SAME_ORIGIN ? '' : 'http://localhost:4545'
+export const IS_HOSTED = !SAME_ORIGIN
+export const INSTALL_COMMAND = 'npx github:ShivamTiwari619/pitcher'
+
 export interface Check {
   ok: boolean
   label: string
@@ -98,9 +108,9 @@ async function request<T>(path: string, init: { method?: string; json?: unknown;
   }
   let res: Response
   try {
-    res = await fetch(path, { method: init.method ?? 'GET', headers, body })
+    res = await fetch(HELPER_URL + path, { method: init.method ?? 'GET', headers, body })
   } catch {
-    throw new ApiError('Can’t reach the Pitcher helper. Is it still running in Terminal?', 0)
+    throw new ApiError('Can’t reach the Pitcher helper on this computer. Is it running in Terminal?', 0)
   }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new ApiError(data.error ?? `Request failed (${res.status})`, res.status)
@@ -108,6 +118,8 @@ async function request<T>(path: string, init: { method?: string; json?: unknown;
 }
 
 export const api = {
+  health: () => request<{ ok: boolean; version: string }>('/api/health'),
+  streamUrl: (id: string) => `${HELPER_URL}/api/runs/${id}/stream`,
   setup: (fresh = false) => request<SetupStatus>(`/api/setup${fresh ? '?fresh=1' : ''}`),
   testRun: () => request<RunMeta>('/api/setup/test', { method: 'POST' }),
   findTeams: () => request<{ plans: FigmaPlan[] }>('/api/figma/teams', { method: 'POST' }),

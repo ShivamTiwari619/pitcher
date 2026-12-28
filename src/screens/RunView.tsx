@@ -96,7 +96,7 @@ export function RunView({ id, onRunEnded, onRunAgain }: Props) {
 
   useEffect(() => {
     let closed = false
-    const es = new EventSource(`/api/runs/${id}/stream`)
+    const es = new EventSource(api.streamUrl(id))
     const upsert = (item: Activity) =>
       setActivity((list) => {
         const i = list.findIndex((a) => a.id === item.id)
